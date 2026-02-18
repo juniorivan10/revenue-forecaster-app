@@ -1,0 +1,40 @@
+{
+  "name": "didi",
+  "version": "1.0.0",
+  "description": "DiDi - Revenue Forecasting App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "author": "Junior Cantarero",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "python-shell": "^5.0.0"
+  },
+  "build": {
+    "appId": "com.junior.didi",
+    "productName": "DiDi",
+    "mac": {
+      "category": "public.app-category.business"
+    },
+    "files": [
+      "**/*",
+      "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}",
+      "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}",
+      "!**/node_modules/*.d.ts",
+      "!**/*.{iml,o,hprof,orig,pyc,pyo,rbc,swp,csproj,sln,xproj}"
+    ],
+    "extraResources": [
+      {
+        "from": "../revenue-forecaster",
+        "to": "python",
+        "filter": ["**/*", "!**/__pycache__", "!**/outputs/*", "!**/*.pyc"]
+      }
+    ]
+  }
+}

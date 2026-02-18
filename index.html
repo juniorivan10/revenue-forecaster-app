@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>DiDi</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="drag-region"></div>
+      <h1>DiDi</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Input Section -->
+      <section class="input-section" id="inputSection">
+        <div class="drop-zones">
+          <!-- Salesforce Drop Zone -->
+          <div class="drop-zone" id="sfDropZone" data-type="salesforce">
+            <div class="drop-zone-content">
+              <div class="drop-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="12" y1="18" x2="12" y2="12"/>
+                  <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+              </div>
+              <h3>Salesforce Export</h3>
+              <p>Drag & drop your Salesforce CSV here</p>
+              <span class="file-name" id="sfFileName">No file selected</span>
+            </div>
+          </div>
+
+          <!-- Revenue Drop Zone -->
+          <div class="drop-zone" id="revDropZone" data-type="revenue">
+            <div class="drop-zone-content">
+              <div class="drop-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="16" y1="13" x2="8" y2="13"/>
+                  <line x1="16" y1="17" x2="8" y2="17"/>
+                </svg>
+              </div>
+              <h3>Revenue Data</h3>
+              <p>Drag & drop your Revenue CSV(s) here</p>
+              <span class="hint">Multiple files supported</span>
+              <span class="file-name" id="revFileName">No file selected</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="settings">
+          <div class="setting-row">
+            <label for="startDate">Start Date:</label>
+            <input type="date" id="startDate" value="2024-01-01">
+          </div>
+          <div class="setting-row">
+            <label>Output Folder:</label>
+            <div class="folder-selector">
+              <span id="outputPath" class="output-path">Loading...</span>
+              <button id="selectFolderBtn" class="btn-secondary">Change</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Run Button -->
+        <button id="runBtn" class="btn-primary" disabled>
+          <span class="btn-text">Run Forecast</span>
+          <span class="btn-loading" style="display: none;">
+            <svg class="spinner" width="20" height="20" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="60" stroke-linecap="round"/>
+            </svg>
+            Processing...
+          </span>
+        </button>
+      </section>
+
+      <!-- Results Section -->
+      <section class="results-section" id="resultsSection" style="display: none;">
+        <div class="results-header">
+          <h2>Forecast Results</h2>
+          <button id="newForecastBtn" class="btn-secondary">New Forecast</button>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+          <div class="summary-card">
+            <span class="card-label">Won + Live Opps</span>
+            <span class="card-value" id="totalOpps">-</span>
+          </div>
+          <div class="summary-card">
+            <span class="card-label">Matched</span>
+            <span class="card-value" id="matchedOpps">-</span>
+          </div>
+          <div class="summary-card">
+            <span class="card-label">Unmatched</span>
+            <span class="card-value" id="unmatchedOpps">-</span>
+          </div>
+          <div class="summary-card highlight">
+            <span class="card-label">Actual Revenue</span>
+            <span class="card-value" id="actualRevenue">-</span>
+          </div>
+          <div class="summary-card highlight">
+            <span class="card-label">Forecast</span>
+            <span class="card-value" id="forecastRevenue">-</span>
+          </div>
+          <div class="summary-card total">
+            <span class="card-label">Total Projected</span>
+            <span class="card-value" id="totalRevenue">-</span>
+          </div>
+        </div>
+
+        <!-- Run Rates Section -->
+        <div class="run-rates-section">
+          <h3>Run Rates</h3>
+          <div class="run-rates-grid">
+            <div class="run-rate-card">
+              <span class="card-label">Monthly Run Rate</span>
+              <span class="card-value" id="monthlyRunRate">-</span>
+              <span class="card-subtitle" id="monthlyActual">Actual: -</span>
+            </div>
+            <div class="run-rate-card">
+              <span class="card-label">Q1 Run Rate</span>
+              <span class="card-value" id="q1RunRate">-</span>
+              <span class="card-subtitle" id="q1Actual">Actual: -</span>
+            </div>
+            <div class="run-rate-card">
+              <span class="card-label">Q2 Run Rate</span>
+              <span class="card-value" id="q2RunRate">-</span>
+              <span class="card-subtitle" id="q2Actual">Actual: -</span>
+            </div>
+            <div class="run-rate-card">
+              <span class="card-label">Q3 Run Rate</span>
+              <span class="card-value" id="q3RunRate">-</span>
+              <span class="card-subtitle" id="q3Actual">Actual: -</span>
+            </div>
+            <div class="run-rate-card">
+              <span class="card-label">Q4 Run Rate</span>
+              <span class="card-value" id="q4RunRate">-</span>
+              <span class="card-subtitle" id="q4Actual">Actual: -</span>
+            </div>
+            <div class="run-rate-card yearly">
+              <span class="card-label">Yearly Run Rate</span>
+              <span class="card-value" id="yearlyRunRate">-</span>
+              <span class="card-subtitle" id="yearlyActual">Actual: -</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opportunity Run Rates Table -->
+        <div class="opportunity-run-rates-section" id="opportunityRunRatesSection">
+          <h3>Run Rates by Opportunity</h3>
+          <div class="table-scroll-container">
+            <table class="run-rates-table" id="opportunityRunRatesTable">
+              <thead>
+                <tr>
+                  <th>Opportunity</th>
+                  <th>Actual Revenue</th>
+                  <th>Q1 Run Rate</th>
+                  <th>Q2 Run Rate</th>
+                  <th>Q3 Run Rate</th>
+                  <th>Q4 Run Rate</th>
+                  <th>Year Run Rate</th>
+                </tr>
+              </thead>
+              <tbody id="opportunityRunRatesBody">
+              </tbody>
+            </table>
+          </div>
+          <button id="exportRunRatesBtn" class="btn-export">Export as CSV</button>
+        </div>
+
+        <!-- Output Files -->
+        <div class="output-files">
+          <h3>Generated Files</h3>
+          <ul id="fileList"></ul>
+        </div>
+
+        <!-- Unmatched Data -->
+        <div class="unmatched-section" id="unmatchedSection" style="display: none;">
+          <h3>Unmatched Data</h3>
+          <div class="unmatched-tables">
+            <div class="unmatched-table" id="unmatchedRevenueTable">
+              <h4>Revenue Without Matching Opportunity</h4>
+              <div class="table-container"></div>
+            </div>
+            <div class="unmatched-table" id="unmatchedOppsTable">
+              <h4>Opportunities Without Revenue</h4>
+              <div class="table-container"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error Section -->
+      <section class="error-section" id="errorSection" style="display: none;">
+        <div class="error-content">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <h3>Something went wrong</h3>
+          <p id="errorMessage"></p>
+          <button id="tryAgainBtn" class="btn-secondary">Try Again</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
